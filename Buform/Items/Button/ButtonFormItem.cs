@@ -4,12 +4,15 @@ namespace Buform;
 
 public class ButtonFormItem : FormItem<ICommand>
 {
+    private readonly EventHandler _canExecuteChangedHandler;
     private ICommand? _command;
 
     public ButtonFormItem(ICommand value)
         : base(value)
     {
         ArgumentNullException.ThrowIfNull(value);
+
+        _canExecuteChangedHandler = OnCanExecuteChanged;
 
         SubscribeToCommand(value);
     }
@@ -73,10 +76,10 @@ public class ButtonFormItem : FormItem<ICommand>
             return;
         }
 
-        _command?.CanExecuteChanged -= OnCanExecuteChanged;
+        _command?.CanExecuteChanged -= _canExecuteChangedHandler;
 
         _command = command;
 
-        _command?.CanExecuteChanged += OnCanExecuteChanged;
+        _command?.CanExecuteChanged += _canExecuteChangedHandler;
     }
 }
