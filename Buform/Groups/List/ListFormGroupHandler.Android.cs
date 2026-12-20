@@ -6,7 +6,7 @@ public class ListFormGroupHandler : FormGroupHandler<IListFormGroup>
     {
         ArgumentNullException.ThrowIfNull(item);
 
-        return Group.SelectCommand != null;
+        return Group.SelectCommand.SafeCanExecute(item.Value);
     }
 
     protected override void OnItemSelected(IFormItem item)
