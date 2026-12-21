@@ -49,6 +49,20 @@ public class FormTableViewSource : UITableViewDelegate
         }
     }
 
+    public UITableViewRowAnimation RowAnimation
+    {
+        get => _dataSource.DefaultRowAnimation;
+        set
+        {
+            if (!Enum.IsDefined(value))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, null);
+            }
+
+            _dataSource.DefaultRowAnimation = value;
+        }
+    }
+
     protected UITableView TableView { get; }
 
     public override UIView GetViewForHeader(UITableView tableView, nint section)
@@ -269,7 +283,9 @@ public class FormTableViewSource : UITableViewDelegate
 
         _identifiers = identifiers;
 
-        _dataSource.ApplySnapshot(snapshot, _isSnapshotApplied);
+        var isAnimated = _isSnapshotApplied && RowAnimation != UITableViewRowAnimation.None;
+
+        _dataSource.ApplySnapshot(snapshot, isAnimated);
 
         _isSnapshotApplied = true;
     }
