@@ -186,6 +186,11 @@ public partial class ComponentsViewModel : ObservableObject
                     InputType = TextInputType.EmailAddress,
                 },
                 new TextInputFormItem(() => Text) { Label = "Password Text", IsSecure = true },
+                new TextFormItem<DateTime>(() => DateTime)
+                {
+                    Label = "Text",
+                    Formatter = value => value.ToLongDateString(),
+                },
                 new MultilineTextInputFormItem(() => MultilineText)
                 {
                     Placeholder = "Multiline text",

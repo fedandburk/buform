@@ -16,43 +16,37 @@ public abstract class TextFormCell<TItem> : FormCell<TItem>
         /* Required constructor */
     }
 
-    protected virtual UILabel? Label { get; set; }
+    public override void UpdateConfiguration(UICellConfigurationState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+
+        base.UpdateConfiguration(state);
+
+        if (Item == null)
+        {
+            return;
+        }
+
+        var hasLabel = !string.IsNullOrEmpty(Item.Label);
+
+        var configuration = UIListContentConfiguration.ValueCellConfiguration;
+        configuration.Text = hasLabel ? Item.Label : Item.FormattedValue;
+        configuration.SecondaryText = hasLabel ? Item.FormattedValue : null;
+
+        state.Disabled = Item.IsReadOnly;
+
+        ContentConfiguration = configuration.GetUpdatedConfiguration(state);
+    }
 
     protected override void Initialize()
     {
         SelectionStyle = UITableViewCellSelectionStyle.Default;
-
-        Label = new UILabel
-        {
-            TranslatesAutoresizingMaskIntoConstraints = false,
-            Font = FormFonts.GetBody(),
-            TextColor = UIColor.Label,
-        };
-
-        ContentView.AddSubviews(Label);
-
-        ContentView.AddConstraints([
-            Label.TopAnchor.ConstraintEqualTo(ContentView.LayoutMarginsGuide.TopAnchor),
-            Label.BottomAnchor.ConstraintEqualTo(ContentView.LayoutMarginsGuide.BottomAnchor),
-            Label.LeadingAnchor.ConstraintEqualTo(ContentView.LayoutMarginsGuide.LeadingAnchor),
-            Label.TrailingAnchor.ConstraintEqualTo(ContentView.LayoutMarginsGuide.TrailingAnchor),
-        ]);
-    }
-
-    protected virtual void UpdateReadOnlyState()
-    {
-        Label?.Enabled = !Item?.IsReadOnly ?? false;
-    }
-
-    protected virtual void UpdateValue()
-    {
-        Label?.Text = Item?.FormattedValue;
+        AutomaticallyUpdatesContentConfiguration = false;
     }
 
     protected override void OnItemSet()
     {
-        UpdateReadOnlyState();
-        UpdateValue();
+        SetNeedsUpdateConfiguration();
     }
 
     protected override void OnItemPropertyChanged(string? propertyName)
@@ -60,26 +54,12 @@ public abstract class TextFormCell<TItem> : FormCell<TItem>
         switch (propertyName)
         {
             case nameof(Item.IsReadOnly):
-                UpdateReadOnlyState();
-                break;
+            case nameof(Item.Label):
             case nameof(Item.FormattedValue):
-                UpdateValue();
-                break;
             case null:
-                OnItemSet();
+                SetNeedsUpdateConfiguration();
                 break;
         }
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing)
-        {
-            Label?.Dispose();
-            Label = null;
-        }
-
-        base.Dispose(disposing);
     }
 }
 

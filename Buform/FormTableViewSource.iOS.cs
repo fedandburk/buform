@@ -79,11 +79,14 @@ public class FormTableViewSource : UITableViewDelegate
         return GetFooterView(tableView, GetGroup(section));
     }
 
+    public override bool ShouldHighlightRow(UITableView tableView, NSIndexPath indexPath)
+    {
+        return CanSelectRow(indexPath);
+    }
+
     public override NSIndexPath? WillSelectRow(UITableView tableView, NSIndexPath indexPath)
     {
-        var item = GetItem(indexPath);
-
-        return GetGroupHandler(indexPath.Section).CanSelectItem(item) ? indexPath : null;
+        return CanSelectRow(indexPath) ? indexPath : null;
     }
 
     public override void RowSelected(UITableView tableView, NSIndexPath indexPath)
@@ -98,7 +101,7 @@ public class FormTableViewSource : UITableViewDelegate
 
         groupHandler.OnItemSelected(item);
 
-        FindCell(indexPath)?.OnSelected();
+        FindSelectableCell(indexPath, item)?.OnSelected();
     }
 
     public override void RowDeselected(UITableView tableView, NSIndexPath indexPath)
@@ -339,6 +342,21 @@ public class FormTableViewSource : UITableViewDelegate
     private FormCell? FindCell(NSIndexPath indexPath)
     {
         return TableView.CellAt(indexPath) as FormCell;
+    }
+
+    private FormCell? FindSelectableCell(NSIndexPath indexPath, IFormItem item)
+    {
+        var cell = FindCell(indexPath);
+
+        return cell is { IsSelectable: true } && !item.IsReadOnly ? cell : null;
+    }
+
+    private bool CanSelectRow(NSIndexPath indexPath)
+    {
+        var item = GetItem(indexPath);
+
+        return GetGroupHandler(indexPath.Section).CanSelectItem(item)
+            || FindSelectableCell(indexPath, item) != null;
     }
 
     private bool CanEditRow(NSIndexPath indexPath)
