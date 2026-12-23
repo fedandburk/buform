@@ -33,7 +33,7 @@ public class FormGroupHandler<TGroup> : IFormGroupHandler
     {
         ArgumentNullException.ThrowIfNull(item);
 
-        return !item.IsReadOnly;
+        return false;
     }
 
     public virtual bool CanEditItem(IFormItem item)
@@ -61,7 +61,7 @@ public class FormGroupHandler<TGroup> : IFormGroupHandler
     {
         ArgumentNullException.ThrowIfNull(item);
 
-        return !item.IsReadOnly;
+        return true;
     }
 
     public virtual UITableViewCellEditingStyle EditingStyleForItem(IFormItem item)
