@@ -17,11 +17,13 @@ public abstract class FormGroup<TFormItem> : IFormGroup
     private readonly ReadOnlyObservableCollection<TFormItem> _visibleItems;
     private readonly CompositeDisposable _subscriptions;
 
+    private bool _isVisible;
     private bool _isDisposed;
 
     protected FormGroup()
     {
         _items = new SourceList<TFormItem>();
+        _isVisible = true;
 
         var visibleItemsSubscription = _items
             .Connect()
@@ -41,6 +43,22 @@ public abstract class FormGroup<TFormItem> : IFormGroup
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public int Count => _visibleItems.Count;
+
+    public bool IsVisible
+    {
+        get => _isVisible;
+        set
+        {
+            if (_isVisible == value)
+            {
+                return;
+            }
+
+            _isVisible = value;
+
+            NotifyPropertyChanged();
+        }
+    }
 
     public virtual ICommand? RemoveCommand
     {

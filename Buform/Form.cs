@@ -11,6 +11,7 @@ namespace Buform;
 public class Form : ObservableCollection<IFormGroup>, IDisposable
 {
     private readonly ReadOnlyObservableCollection<IFormItem> _items;
+    private readonly ReadOnlyObservableCollection<IFormGroup> _visibleGroups;
     private readonly CompositeDisposable _subscriptions;
 
     private bool _isDisposed;
@@ -30,7 +31,17 @@ public class Form : ObservableCollection<IFormGroup>, IDisposable
             .SubscribeMany(group => group.Connect().SubscribeMany(SubscribeItem).Subscribe())
             .Subscribe();
 
-        _subscriptions = new CompositeDisposable(itemsSubscription, groupsSubscription);
+        var visibleGroupsSubscription = this.ToObservableChangeSet()
+            .AutoRefresh(group => group.IsVisible)
+            .Filter(group => group.IsVisible)
+            .Bind(out _visibleGroups)
+            .Subscribe();
+
+        _subscriptions = new CompositeDisposable(
+            itemsSubscription,
+            groupsSubscription,
+            visibleGroupsSubscription
+        );
     }
 
     public event EventHandler<FormValueChangedEventArgs>? ValueChanged;
@@ -55,6 +66,8 @@ public class Form : ObservableCollection<IFormGroup>, IDisposable
             }
         }
     }
+
+    public ReadOnlyObservableCollection<IFormGroup> VisibleGroups => _visibleGroups;
 
     protected object? Target { get; private set; }
 

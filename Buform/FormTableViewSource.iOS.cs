@@ -37,11 +37,15 @@ public class FormTableViewSource : UITableViewDelegate
                 return;
             }
 
-            field?.CollectionChanged -= OnGroupsChanged;
+            INotifyCollectionChanged? previousGroups = field?.VisibleGroups;
+
+            previousGroups?.CollectionChanged -= OnGroupsChanged;
 
             field = value;
 
-            field?.CollectionChanged += OnGroupsChanged;
+            INotifyCollectionChanged? visibleGroups = field?.VisibleGroups;
+
+            visibleGroups?.CollectionChanged += OnGroupsChanged;
 
             _isSnapshotApplied = false;
 
@@ -263,7 +267,7 @@ public class FormTableViewSource : UITableViewDelegate
         }
 
         _groups.Clear();
-        _groups.AddRange(Form ?? Enumerable.Empty<IFormGroup>());
+        _groups.AddRange(Form?.VisibleGroups ?? Enumerable.Empty<IFormGroup>());
 
         var identifiers = new Dictionary<object, FormIdentifier>(
             ReferenceEqualityComparer.Instance

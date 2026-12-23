@@ -26,7 +26,9 @@ internal sealed class FormRowList : IReadOnlyList<FormRow>, INotifyCollectionCha
 
         Synchronize();
 
-        _form.CollectionChanged += OnGroupsChanged;
+        INotifyCollectionChanged visibleGroups = _form.VisibleGroups;
+
+        visibleGroups.CollectionChanged += OnGroupsChanged;
     }
 
     public event NotifyCollectionChangedEventHandler? CollectionChanged;
@@ -89,7 +91,9 @@ internal sealed class FormRowList : IReadOnlyList<FormRow>, INotifyCollectionCha
 
     public void Dispose()
     {
-        _form.CollectionChanged -= OnGroupsChanged;
+        INotifyCollectionChanged visibleGroups = _form.VisibleGroups;
+
+        visibleGroups.CollectionChanged -= OnGroupsChanged;
 
         foreach (var group in _groups)
         {
@@ -131,7 +135,7 @@ internal sealed class FormRowList : IReadOnlyList<FormRow>, INotifyCollectionCha
         }
 
         _groups.Clear();
-        _groups.AddRange(_form);
+        _groups.AddRange(_form.VisibleGroups);
 
         foreach (var group in _groups)
         {
