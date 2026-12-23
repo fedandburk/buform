@@ -11,6 +11,8 @@ public interface IFormGroup
         INotifyPropertyChanged,
         IDisposable
 {
+    bool IsVisible { get; set; }
+
     ICommand? RemoveCommand { get; }
     ICommand? MoveCommand { get; }
     ICommand? InsertCommand { get; }

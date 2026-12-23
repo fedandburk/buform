@@ -54,6 +54,25 @@ public static class FormRowListSpecs
                     .Equal((0, 1), (0, 1));
             }
         }
+
+        public sealed class FirstGroupHidden : Context
+        {
+            public FirstGroupHidden()
+            {
+                FirstGroup.IsVisible = false;
+            }
+
+            [Fact]
+            public void ListsOnlyRowsOfVisibleGroups()
+            {
+                Rows.Should()
+                    .Equal(
+                        (FormRowType.Header, SecondGroup),
+                        (FormRowType.Item, ThirdItem),
+                        (FormRowType.Footer, SecondGroup)
+                    );
+            }
+        }
     }
 
     public static class CollectionChanged
@@ -133,11 +152,80 @@ public static class FormRowListSpecs
             }
         }
 
+        public sealed class GroupHidden : Context
+        {
+            public GroupHidden()
+            {
+                FirstGroup.IsVisible = false;
+            }
+
+            [Fact]
+            public void RaisesRemoveOfGroupRows()
+            {
+                OldChanges.Should().Equal((NotifyCollectionChangedAction.Remove, 0, 4));
+            }
+        }
+
+        public sealed class GroupShown : Context
+        {
+            public GroupShown()
+            {
+                SecondGroup.IsVisible = false;
+
+                Changes.Clear();
+
+                SecondGroup.IsVisible = true;
+            }
+
+            [Fact]
+            public void RaisesAddOfGroupRows()
+            {
+                NewChanges.Should().Equal((NotifyCollectionChangedAction.Add, 4, 3));
+            }
+        }
+
+        public sealed class GroupShownAfterHiddenGroup : Context
+        {
+            public GroupShownAfterHiddenGroup()
+            {
+                FirstGroup.IsVisible = false;
+                SecondGroup.IsVisible = false;
+
+                Changes.Clear();
+
+                SecondGroup.IsVisible = true;
+            }
+
+            [Fact]
+            public void RaisesAddAtFirstRow()
+            {
+                NewChanges.Should().Equal((NotifyCollectionChangedAction.Add, 0, 3));
+            }
+        }
+
         public sealed class ItemAddedToRemovedGroup : Context
         {
             public ItemAddedToRemovedGroup()
             {
                 Form.Remove(FirstGroup);
+
+                Changes.Clear();
+
+                FirstGroup.Add(new TextFormItem<string>(Added));
+            }
+
+            [Fact]
+            public void RaisesNothing()
+            {
+                Changes.Should().BeEmpty();
+            }
+        }
+
+        public sealed class ItemAddedToHiddenGroup : Context
+        {
+            public ItemAddedToHiddenGroup()
+            {
+                FirstGroup.IsVisible = false;
 
                 Changes.Clear();
 
@@ -206,6 +294,8 @@ public static class FormRowListSpecs
             {
                 var group = Substitute.For<IListFormGroup>();
                 var command = Substitute.For<ICommand>();
+
+                group.IsVisible.Returns(true);
 
                 Form.Add(group);
 

@@ -65,6 +65,15 @@ public static class FormGroupSpecs
                     .Equal((NotifyCollectionChangedAction.Add, 0));
             }
         }
+
+        public sealed class GroupCreated : Context
+        {
+            [Fact]
+            public void ShowsGroup()
+            {
+                Sut.IsVisible.Should().BeTrue();
+            }
+        }
     }
 
     public static class CollectionChanged
@@ -283,6 +292,34 @@ public static class FormGroupSpecs
             public void RaisesCountChanged()
             {
                 PropertyChanges.Should().Contain(nameof(Sut.Count));
+            }
+        }
+
+        public sealed class HideGroup : Context
+        {
+            public HideGroup()
+            {
+                Sut.IsVisible = false;
+            }
+
+            [Fact]
+            public void RaisesIsVisibleChanged()
+            {
+                PropertyChanges.Should().Equal(nameof(Sut.IsVisible));
+            }
+        }
+
+        public sealed class ShowVisibleGroup : Context
+        {
+            public ShowVisibleGroup()
+            {
+                Sut.IsVisible = true;
+            }
+
+            [Fact]
+            public void RaisesNoPropertyChange()
+            {
+                PropertyChanges.Should().BeEmpty();
             }
         }
     }

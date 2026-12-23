@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using AwesomeAssertions;
 using NSubstitute;
 using Xunit;
@@ -77,6 +78,79 @@ public static class FormSpecs
         }
     }
 
+    public static class VisibleGroups
+    {
+        public sealed class MiddleGroupHidden : GroupsContext
+        {
+            public MiddleGroupHidden()
+            {
+                SecondGroup.IsVisible = false;
+            }
+
+            [Fact]
+            public void ExcludesHiddenGroup()
+            {
+                Sut.VisibleGroups.Should().Equal(FirstGroup, ThirdGroup);
+            }
+
+            [Fact]
+            public void RaisesRemoveAtVisibleIndex()
+            {
+                Changes
+                    .Select(change => (change.Action, change.OldStartingIndex))
+                    .Should()
+                    .Equal((NotifyCollectionChangedAction.Remove, 1));
+            }
+        }
+
+        public sealed class GroupShownBeforeOtherHiddenGroup : GroupsContext
+        {
+            public GroupShownBeforeOtherHiddenGroup()
+            {
+                SecondGroup.IsVisible = false;
+                FirstGroup.IsVisible = false;
+
+                Changes.Clear();
+
+                SecondGroup.IsVisible = true;
+            }
+
+            [Fact]
+            public void RestoresOriginalOrder()
+            {
+                Sut.VisibleGroups.Should().Equal(SecondGroup, ThirdGroup);
+            }
+
+            [Fact]
+            public void RaisesAddAtVisibleIndex()
+            {
+                Changes
+                    .Select(change => (change.Action, change.NewStartingIndex))
+                    .Should()
+                    .Equal((NotifyCollectionChangedAction.Add, 0));
+            }
+        }
+
+        public sealed class HandlerThrowsOnVisibilityChange : GroupsContext
+        {
+            private readonly Exception? _exception;
+
+            public HandlerThrowsOnVisibilityChange()
+            {
+                ((INotifyCollectionChanged)Sut.VisibleGroups).CollectionChanged += (_, _) =>
+                    throw new InvalidOperationException();
+
+                _exception = Record.Exception(() => SecondGroup.IsVisible = false);
+            }
+
+            [Fact]
+            public void PropagatesException()
+            {
+                _exception.Should().BeOfType<InvalidOperationException>();
+            }
+        }
+    }
+
     public static class IsReadOnly
     {
         public sealed class SetAfterItemsAdded : Context
@@ -104,6 +178,26 @@ public static class FormSpecs
             public void AppliesToHiddenItem()
             {
                 _hiddenItem.IsReadOnly.Should().BeTrue();
+            }
+        }
+
+        public sealed class SetWithHiddenGroup : Context
+        {
+            private readonly TextFormItem<string?> _item;
+
+            public SetWithHiddenGroup()
+            {
+                _item = CreateNameItem();
+
+                Sut.Add(CreateHiddenGroup(_item));
+
+                Sut.IsReadOnly = true;
+            }
+
+            [Fact]
+            public void AppliesToItemOfHiddenGroup()
+            {
+                _item.IsReadOnly.Should().BeTrue();
             }
         }
     }
@@ -136,6 +230,27 @@ public static class FormSpecs
             public void ReturnsHiddenItemByName()
             {
                 _resultByName.Should().BeSameAs(_hiddenItem);
+            }
+        }
+
+        public sealed class ItemOfHiddenGroup : Context
+        {
+            private readonly TextFormItem<string?> _item;
+            private readonly IFormItem? _result;
+
+            public ItemOfHiddenGroup()
+            {
+                _item = CreateNameItem();
+
+                Sut.Add(CreateHiddenGroup(_item));
+
+                _result = Sut.GetItem(() => Target.Name);
+            }
+
+            [Fact]
+            public void ReturnsItem()
+            {
+                _result.Should().BeSameAs(_item);
             }
         }
     }
@@ -332,6 +447,15 @@ public static class FormSpecs
 
         protected List<string> ValueChanges { get; }
 
+        protected static LabeledFormGroup CreateHiddenGroup(IFormItem item)
+        {
+            var group = new LabeledFormGroup { item };
+
+            group.IsVisible = false;
+
+            return group;
+        }
+
         protected TextFormItem<string?> CreateNameItem()
         {
             return new TextFormItem<string?>(() => Target.Name);
@@ -341,5 +465,32 @@ public static class FormSpecs
         {
             return new TextFormItem<string?>(() => Target.Name) { IsVisible = false };
         }
+    }
+
+    public abstract class GroupsContext
+    {
+        protected GroupsContext()
+        {
+            FirstGroup = new LabeledFormGroup();
+            SecondGroup = new LabeledFormGroup();
+            ThirdGroup = new LabeledFormGroup();
+
+            Sut = new Form(new Model()) { FirstGroup, SecondGroup, ThirdGroup };
+
+            Changes = [];
+
+            ((INotifyCollectionChanged)Sut.VisibleGroups).CollectionChanged += (_, args) =>
+                Changes.Add(args);
+        }
+
+        protected LabeledFormGroup FirstGroup { get; }
+
+        protected LabeledFormGroup SecondGroup { get; }
+
+        protected LabeledFormGroup ThirdGroup { get; }
+
+        protected Form Sut { get; }
+
+        protected List<NotifyCollectionChangedEventArgs> Changes { get; }
     }
 }
