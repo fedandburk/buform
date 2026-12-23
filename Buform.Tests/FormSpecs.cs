@@ -137,8 +137,9 @@ public static class FormSpecs
 
             public HandlerThrowsOnVisibilityChange()
             {
-                ((INotifyCollectionChanged)Sut.VisibleGroups).CollectionChanged += (_, _) =>
-                    throw new InvalidOperationException();
+                INotifyCollectionChanged visibleGroups = Sut.VisibleGroups;
+
+                visibleGroups.CollectionChanged += (_, _) => throw new InvalidOperationException();
 
                 _exception = Record.Exception(() => SecondGroup.IsVisible = false);
             }
@@ -479,8 +480,9 @@ public static class FormSpecs
 
             Changes = [];
 
-            ((INotifyCollectionChanged)Sut.VisibleGroups).CollectionChanged += (_, args) =>
-                Changes.Add(args);
+            INotifyCollectionChanged visibleGroups = Sut.VisibleGroups;
+
+            visibleGroups.CollectionChanged += (_, args) => Changes.Add(args);
         }
 
         protected LabeledFormGroup FirstGroup { get; }

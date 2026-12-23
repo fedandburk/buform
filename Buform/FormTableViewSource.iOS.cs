@@ -37,11 +37,15 @@ public class FormTableViewSource : UITableViewDelegate
                 return;
             }
 
-            ((INotifyCollectionChanged?)field?.VisibleGroups)?.CollectionChanged -= OnGroupsChanged;
+            INotifyCollectionChanged? previousGroups = field?.VisibleGroups;
+
+            previousGroups?.CollectionChanged -= OnGroupsChanged;
 
             field = value;
 
-            ((INotifyCollectionChanged?)field?.VisibleGroups)?.CollectionChanged += OnGroupsChanged;
+            INotifyCollectionChanged? visibleGroups = field?.VisibleGroups;
+
+            visibleGroups?.CollectionChanged += OnGroupsChanged;
 
             _isSnapshotApplied = false;
 
