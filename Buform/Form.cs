@@ -59,11 +59,6 @@ public class Form : ObservableCollection<IFormGroup>, IDisposable
             field = value;
 
             NotifyPropertyChanged();
-
-            foreach (var item in _items)
-            {
-                item.IsReadOnly = value;
-            }
         }
     }
 
@@ -159,7 +154,5 @@ public class Form : ObservableCollection<IFormGroup>, IDisposable
         {
             item.Initialize(this, Target);
         }
-
-        item.IsReadOnly = IsReadOnly;
     }
 }
