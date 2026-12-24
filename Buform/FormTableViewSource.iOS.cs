@@ -37,15 +37,33 @@ public class FormTableViewSource : UITableViewDelegate
                 return;
             }
 
-            field?.CollectionChanged -= OnGroupsChanged;
+            INotifyCollectionChanged? previousGroups = field?.VisibleGroups;
+
+            previousGroups?.CollectionChanged -= OnGroupsChanged;
 
             field = value;
 
-            field?.CollectionChanged += OnGroupsChanged;
+            INotifyCollectionChanged? visibleGroups = field?.VisibleGroups;
+
+            visibleGroups?.CollectionChanged += OnGroupsChanged;
 
             _isSnapshotApplied = false;
 
             ApplySnapshot();
+        }
+    }
+
+    public UITableViewRowAnimation RowAnimation
+    {
+        get => _dataSource.DefaultRowAnimation;
+        set
+        {
+            if (!Enum.IsDefined(value))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), value, null);
+            }
+
+            _dataSource.DefaultRowAnimation = value;
         }
     }
 
@@ -61,11 +79,14 @@ public class FormTableViewSource : UITableViewDelegate
         return GetFooterView(tableView, GetGroup(section));
     }
 
+    public override bool ShouldHighlightRow(UITableView tableView, NSIndexPath indexPath)
+    {
+        return CanSelectRow(indexPath);
+    }
+
     public override NSIndexPath? WillSelectRow(UITableView tableView, NSIndexPath indexPath)
     {
-        var item = GetItem(indexPath);
-
-        return GetGroupHandler(indexPath.Section).CanSelectItem(item) ? indexPath : null;
+        return CanSelectRow(indexPath) ? indexPath : null;
     }
 
     public override void RowSelected(UITableView tableView, NSIndexPath indexPath)
@@ -80,7 +101,7 @@ public class FormTableViewSource : UITableViewDelegate
 
         groupHandler.OnItemSelected(item);
 
-        FindCell(indexPath)?.OnSelected();
+        FindSelectableCell(indexPath, item)?.OnSelected();
     }
 
     public override void RowDeselected(UITableView tableView, NSIndexPath indexPath)
@@ -249,7 +270,7 @@ public class FormTableViewSource : UITableViewDelegate
         }
 
         _groups.Clear();
-        _groups.AddRange(Form ?? Enumerable.Empty<IFormGroup>());
+        _groups.AddRange(Form?.VisibleGroups ?? Enumerable.Empty<IFormGroup>());
 
         var identifiers = new Dictionary<object, FormIdentifier>(
             ReferenceEqualityComparer.Instance
@@ -269,7 +290,9 @@ public class FormTableViewSource : UITableViewDelegate
 
         _identifiers = identifiers;
 
-        _dataSource.ApplySnapshot(snapshot, _isSnapshotApplied);
+        var isAnimated = _isSnapshotApplied && RowAnimation != UITableViewRowAnimation.None;
+
+        _dataSource.ApplySnapshot(snapshot, isAnimated);
 
         _isSnapshotApplied = true;
     }
@@ -319,6 +342,21 @@ public class FormTableViewSource : UITableViewDelegate
     private FormCell? FindCell(NSIndexPath indexPath)
     {
         return TableView.CellAt(indexPath) as FormCell;
+    }
+
+    private FormCell? FindSelectableCell(NSIndexPath indexPath, IFormItem item)
+    {
+        var cell = FindCell(indexPath);
+
+        return cell is { IsSelectable: true } && !item.IsReadOnly ? cell : null;
+    }
+
+    private bool CanSelectRow(NSIndexPath indexPath)
+    {
+        var item = GetItem(indexPath);
+
+        return GetGroupHandler(indexPath.Section).CanSelectItem(item)
+            || FindSelectableCell(indexPath, item) != null;
     }
 
     private bool CanEditRow(NSIndexPath indexPath)

@@ -14,20 +14,34 @@
     android:minHeight="@dimen/form_item_height"
     android:duplicateParentState="true"
   >
-    <FrameLayout
+    <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
+      android:orientation="horizontal"
+      android:gravity="center_vertical"
       android:layout_gravity="center_vertical"
     >
       <com.google.android.material.textview.MaterialTextView
         android:id="@+id/Text"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_vertical"
+        android:layout_weight="1"
         android:textAppearance="?attr/textAppearanceBodyLarge"
         android:textColor="?android:attr/textColorPrimary"
         tools:text="Text"
       />
-    </FrameLayout>
+      <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/Value"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/form_item_spacing"
+        android:layout_weight="1"
+        android:gravity="end"
+        android:textAlignment="viewEnd"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?android:attr/textColorSecondary"
+        tools:text="Value"
+      />
+    </LinearLayout>
   </com.google.android.material.listitem.ListItemCardView>
 </com.google.android.material.listitem.ListItemLayout>

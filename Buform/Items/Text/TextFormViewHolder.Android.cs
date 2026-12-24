@@ -20,19 +20,31 @@ public abstract class TextFormViewHolder<TItem> : FormViewHolder<TItem>
 
     protected virtual TextView? LabelView { get; set; }
 
+    protected virtual TextView? ValueView { get; set; }
+
     protected override void Initialize()
     {
         LabelView = ItemView.FindViewById<TextView>(Resource.Id.Text);
+        ValueView = ItemView.FindViewById<TextView>(Resource.Id.Value);
     }
 
     protected virtual void UpdateReadOnlyState()
     {
-        LabelView?.Enabled = !(Item?.IsReadOnly ?? true);
+        var isEnabled = !(Item?.IsReadOnly ?? true);
+
+        LabelView?.Enabled = isEnabled;
+        ValueView?.Enabled = isEnabled;
     }
 
     protected virtual void UpdateValue()
     {
-        LabelView?.Text = Item?.FormattedValue ?? Item?.Value?.ToString();
+        var hasLabel = !string.IsNullOrEmpty(Item?.Label);
+        var value = Item?.FormattedValue ?? Item?.Value?.ToString();
+
+        LabelView?.Text = hasLabel ? Item?.Label : value;
+
+        ValueView?.Text = hasLabel ? value : null;
+        ValueView?.Visibility = hasLabel ? ViewStates.Visible : ViewStates.Gone;
     }
 
     protected override void OnItemSet()
@@ -48,6 +60,7 @@ public abstract class TextFormViewHolder<TItem> : FormViewHolder<TItem>
             case nameof(ITextFormItem.IsReadOnly):
                 UpdateReadOnlyState();
                 break;
+            case nameof(ITextFormItem.Label):
             case nameof(ITextFormItem.Value):
             case nameof(ITextFormItem.FormattedValue):
                 UpdateValue();
@@ -64,6 +77,7 @@ public abstract class TextFormViewHolder<TItem> : FormViewHolder<TItem>
         if (disposing)
         {
             LabelView = null;
+            ValueView = null;
         }
 
         base.Dispose(disposing);

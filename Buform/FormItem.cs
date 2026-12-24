@@ -44,7 +44,7 @@ public abstract class FormItem<TValue> : IFormItem
 
     public virtual bool IsReadOnly
     {
-        get;
+        get => field || Form?.IsReadOnly == true;
         set
         {
             field = value;
@@ -100,7 +100,16 @@ public abstract class FormItem<TValue> : IFormItem
             );
         }
 
+        if (Form is INotifyPropertyChanged oldForm)
+        {
+            oldForm.PropertyChanged -= OnFormPropertyChanged;
+        }
+
         Form = form;
+
+        INotifyPropertyChanged newForm = form;
+
+        newForm.PropertyChanged += OnFormPropertyChanged;
 
         if (Target is INotifyPropertyChanged oldNotifyPropertyChanged)
         {
@@ -119,6 +128,8 @@ public abstract class FormItem<TValue> : IFormItem
         OnValueChanged();
 
         _shouldSkipValueChangedCallback = false;
+
+        NotifyPropertyChanged(nameof(IsReadOnly));
     }
 
     public void Dispose()
@@ -142,7 +153,7 @@ public abstract class FormItem<TValue> : IFormItem
 
         ValueChanged?.Invoke(this, new FormValueChangedEventArgs(PropertyName ?? string.Empty));
 
-        if (_shouldSkipValueChangedCallback)
+        if (_shouldSkipValueChangedCallback || Form == null)
         {
             return;
         }
@@ -159,6 +170,13 @@ public abstract class FormItem<TValue> : IFormItem
 
         _propertyInfo = null;
         _property = null;
+
+        if (Form is INotifyPropertyChanged form)
+        {
+            form.PropertyChanged -= OnFormPropertyChanged;
+        }
+
+        Form = null;
 
         if (Target is INotifyPropertyChanged notifyPropertyChanged)
         {
@@ -208,6 +226,16 @@ public abstract class FormItem<TValue> : IFormItem
         _shouldSkipValueChangedCallback = false;
 
         OnValueChanged();
+    }
+
+    private void OnFormPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(Form.IsReadOnly) && !string.IsNullOrWhiteSpace(e.PropertyName))
+        {
+            return;
+        }
+
+        NotifyPropertyChanged(nameof(IsReadOnly));
     }
 
     private void OnTargetPropertyChanged(object? sender, PropertyChangedEventArgs e)

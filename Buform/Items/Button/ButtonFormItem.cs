@@ -4,6 +4,7 @@ namespace Buform;
 
 public class ButtonFormItem : FormItem<ICommand>
 {
+    private readonly EventHandler _canExecuteChangedHandler;
     private ICommand? _command;
 
     public ButtonFormItem(ICommand value)
@@ -11,12 +12,14 @@ public class ButtonFormItem : FormItem<ICommand>
     {
         ArgumentNullException.ThrowIfNull(value);
 
+        _canExecuteChangedHandler = OnCanExecuteChanged;
+
         SubscribeToCommand(value);
     }
 
     public override bool IsReadOnly
     {
-        get => base.IsReadOnly || !Value.SafeCanExecute();
+        get => base.IsReadOnly || IsBusy || !Value.SafeCanExecute();
         set => base.IsReadOnly = value;
     }
 
@@ -39,6 +42,23 @@ public class ButtonFormItem : FormItem<ICommand>
             field = value;
 
             NotifyPropertyChanged();
+        }
+    }
+
+    public virtual bool IsBusy
+    {
+        get;
+        set
+        {
+            if (field == value)
+            {
+                return;
+            }
+
+            field = value;
+
+            NotifyPropertyChanged();
+            NotifyPropertyChanged(nameof(IsReadOnly));
         }
     }
 
@@ -73,10 +93,10 @@ public class ButtonFormItem : FormItem<ICommand>
             return;
         }
 
-        _command?.CanExecuteChanged -= OnCanExecuteChanged;
+        _command?.CanExecuteChanged -= _canExecuteChangedHandler;
 
         _command = command;
 
-        _command?.CanExecuteChanged += OnCanExecuteChanged;
+        _command?.CanExecuteChanged += _canExecuteChangedHandler;
     }
 }

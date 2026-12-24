@@ -16,13 +16,31 @@
     android:minHeight="@dimen/form_item_height"
     android:duplicateParentState="true"
   >
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/Label"
+    <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
+      android:orientation="horizontal"
+      android:gravity="center_vertical"
       android:layout_gravity="center_vertical"
-      android:textAppearance="?attr/textAppearanceBodyLarge"
-      tools:text="Button"
-    />
+    >
+      <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/Label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        tools:text="Button"
+      />
+      <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:id="@+id/ProgressIndicator"
+        style="@style/Widget.Material3.CircularProgressIndicator.ExtraSmall"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/form_item_spacing"
+        android:indeterminate="true"
+        android:visibility="invisible"
+        tools:visibility="visible"
+      />
+    </LinearLayout>
   </com.google.android.material.listitem.ListItemCardView>
 </com.google.android.material.listitem.ListItemLayout>

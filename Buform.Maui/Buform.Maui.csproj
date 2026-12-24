@@ -10,7 +10,7 @@
     <TrimMode>full</TrimMode>
     <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
     <PackageId>Fedandburk.Buform.Maui</PackageId>
-    <PackageVersion>0.8.0</PackageVersion>
+    <PackageVersion>0.9.0</PackageVersion>
     <Title>Buform.Maui</Title>
     <Description>Maui support for Buform.</Description>
     <Copyright>FEDANDBURK</Copyright>
@@ -22,7 +22,7 @@
     <PackageProjectUrl>https://github.com/fedandburk/buform</PackageProjectUrl>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReleaseNotes>Moved to .NET 11 and .NET MAUI 11. Renamed the API, with breaking changes. Removed the MvvmCross package.</PackageReleaseNotes>
+    <PackageReleaseNotes>Added group visibility, text item labels, a busy state for buttons and iOS row animations. Fixed the read-only state of items and the CanExecute handling. Includes breaking changes.</PackageReleaseNotes>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/fedandburk/buform</RepositoryUrl>

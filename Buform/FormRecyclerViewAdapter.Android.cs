@@ -36,6 +36,7 @@ internal sealed class FormRecyclerViewAdapter : RecyclerView.Adapter, IFormRowSo
             {
                 _rows = new FormRowList(_form);
                 _rows.CollectionChanged += OnRowsChanged;
+                _rows.CanSelectItemChanged += OnCanSelectItemChanged;
             }
 
             // TODO: Use Looper.MainLooper.
@@ -133,7 +134,16 @@ internal sealed class FormRecyclerViewAdapter : RecyclerView.Adapter, IFormRowSo
             return;
         }
 
-        FormRowAppearance.Apply(holder.ItemView, GetRow(position));
+        var row = GetRow(position);
+
+        if (row.Item != null)
+        {
+            var groupHandler = _groupHandlers.Get(row.Group);
+
+            FormItemClickListener.Attach(holder.ItemView, groupHandler, row.Item);
+        }
+
+        FormRowAppearance.Apply(holder.ItemView, row);
     }
 
     protected override void Dispose(bool disposing)
@@ -156,6 +166,11 @@ internal sealed class FormRecyclerViewAdapter : RecyclerView.Adapter, IFormRowSo
         FormRowAppearance.NotifyRowsChanged(this, args);
     }
 
+    private void OnCanSelectItemChanged(object? sender, EventArgs e)
+    {
+        FormRowAppearance.NotifyAllRowsChanged(this);
+    }
+
     private void DisposeRows()
     {
         if (_rows == null)
@@ -164,6 +179,7 @@ internal sealed class FormRecyclerViewAdapter : RecyclerView.Adapter, IFormRowSo
         }
 
         _rows.CollectionChanged -= OnRowsChanged;
+        _rows.CanSelectItemChanged -= OnCanSelectItemChanged;
         _rows.Dispose();
         _rows = null;
     }

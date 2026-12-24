@@ -1,5 +1,7 @@
 using System.Collections;
 using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Windows.Input;
 
 namespace Buform;
 
@@ -9,6 +11,8 @@ internal sealed class FormRowList : IReadOnlyList<FormRow>, INotifyCollectionCha
 
     private readonly Form _form;
     private readonly List<IFormGroup> _groups;
+    private readonly Dictionary<IListFormGroup, ICommand> _selectCommands;
+    private readonly EventHandler _selectCommandCanExecuteChangedHandler;
 
     public FormRowList(Form form)
     {
@@ -17,13 +21,19 @@ internal sealed class FormRowList : IReadOnlyList<FormRow>, INotifyCollectionCha
         _form = form;
 
         _groups = [];
+        _selectCommands = [];
+        _selectCommandCanExecuteChangedHandler = OnSelectCommandCanExecuteChanged;
 
         Synchronize();
 
-        _form.CollectionChanged += OnGroupsChanged;
+        INotifyCollectionChanged visibleGroups = _form.VisibleGroups;
+
+        visibleGroups.CollectionChanged += OnGroupsChanged;
     }
 
     public event NotifyCollectionChangedEventHandler? CollectionChanged;
+
+    public event EventHandler? CanSelectItemChanged;
 
     public int Count => _groups.Sum(group => group.Count + GroupRowCount);
 
@@ -81,11 +91,13 @@ internal sealed class FormRowList : IReadOnlyList<FormRow>, INotifyCollectionCha
 
     public void Dispose()
     {
-        _form.CollectionChanged -= OnGroupsChanged;
+        INotifyCollectionChanged visibleGroups = _form.VisibleGroups;
+
+        visibleGroups.CollectionChanged -= OnGroupsChanged;
 
         foreach (var group in _groups)
         {
-            group.CollectionChanged -= OnGroupItemsChanged;
+            Unsubscribe(group);
         }
 
         _groups.Clear();
@@ -119,15 +131,15 @@ internal sealed class FormRowList : IReadOnlyList<FormRow>, INotifyCollectionCha
     {
         foreach (var group in _groups)
         {
-            group.CollectionChanged -= OnGroupItemsChanged;
+            Unsubscribe(group);
         }
 
         _groups.Clear();
-        _groups.AddRange(_form);
+        _groups.AddRange(_form.VisibleGroups);
 
         foreach (var group in _groups)
         {
-            group.CollectionChanged += OnGroupItemsChanged;
+            Subscribe(group);
         }
     }
 
@@ -144,7 +156,7 @@ internal sealed class FormRowList : IReadOnlyList<FormRow>, INotifyCollectionCha
 
                 foreach (var group in groups)
                 {
-                    group.CollectionChanged += OnGroupItemsChanged;
+                    Subscribe(group);
                 }
 
                 var rows = groups.SelectMany(CreateRows).ToList();
@@ -161,7 +173,7 @@ internal sealed class FormRowList : IReadOnlyList<FormRow>, INotifyCollectionCha
 
                 foreach (var group in groups)
                 {
-                    group.CollectionChanged -= OnGroupItemsChanged;
+                    Unsubscribe(group);
                 }
 
                 _groups.RemoveRange(e.OldStartingIndex, groups.Count);
@@ -220,8 +232,95 @@ internal sealed class FormRowList : IReadOnlyList<FormRow>, INotifyCollectionCha
         Raise(args);
     }
 
+    private void OnListGroupPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (
+            !string.IsNullOrEmpty(e.PropertyName)
+            && e.PropertyName != nameof(IListFormGroup.SelectCommand)
+        )
+        {
+            return;
+        }
+
+        if (sender is not IListFormGroup listGroup)
+        {
+            return;
+        }
+
+        var subscribedSelectCommand = _selectCommands.GetValueOrDefault(listGroup);
+
+        if (ReferenceEquals(listGroup.SelectCommand, subscribedSelectCommand))
+        {
+            return;
+        }
+
+        UnsubscribeFromSelectCommand(listGroup);
+
+        SubscribeToSelectCommand(listGroup);
+
+        RaiseCanSelectItemChanged();
+    }
+
+    private void OnSelectCommandCanExecuteChanged(object? sender, EventArgs e)
+    {
+        RaiseCanSelectItemChanged();
+    }
+
     private void Raise(NotifyCollectionChangedEventArgs args)
     {
         CollectionChanged?.Invoke(this, args);
+    }
+
+    private void RaiseCanSelectItemChanged()
+    {
+        CanSelectItemChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Subscribe(IFormGroup group)
+    {
+        group.CollectionChanged += OnGroupItemsChanged;
+
+        if (group is IListFormGroup listGroup)
+        {
+            listGroup.PropertyChanged += OnListGroupPropertyChanged;
+
+            SubscribeToSelectCommand(listGroup);
+        }
+    }
+
+    private void SubscribeToSelectCommand(IListFormGroup listGroup)
+    {
+        var selectCommand = listGroup.SelectCommand;
+
+        if (selectCommand == null)
+        {
+            return;
+        }
+
+        selectCommand.CanExecuteChanged += _selectCommandCanExecuteChangedHandler;
+
+        _selectCommands[listGroup] = selectCommand;
+    }
+
+    private void Unsubscribe(IFormGroup group)
+    {
+        group.CollectionChanged -= OnGroupItemsChanged;
+
+        if (group is IListFormGroup listGroup)
+        {
+            listGroup.PropertyChanged -= OnListGroupPropertyChanged;
+
+            UnsubscribeFromSelectCommand(listGroup);
+        }
+    }
+
+    private void UnsubscribeFromSelectCommand(IListFormGroup listGroup)
+    {
+        if (!_selectCommands.Remove(listGroup, out var selectCommand))
+        {
+            return;
+        }
+
+        selectCommand.CanExecuteChanged -= _selectCommandCanExecuteChangedHandler;
     }
 }

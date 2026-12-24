@@ -18,6 +18,17 @@ public class TextFormItem<TValue> : FormItem<TValue>, ITextFormItem
         /* Required constructor */
     }
 
+    public virtual string? Label
+    {
+        get;
+        set
+        {
+            field = value;
+
+            NotifyPropertyChanged();
+        }
+    }
+
     public virtual Func<TValue?, string?>? Formatter
     {
         get => _formatter;

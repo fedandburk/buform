@@ -43,6 +43,7 @@ internal sealed class MauiFormRecyclerAdapter : RecyclerView.Adapter, IFormRowSo
             {
                 _rows = new FormRowList(_form);
                 _rows.CollectionChanged += OnRowsChanged;
+                _rows.CanSelectItemChanged += OnCanSelectItemChanged;
             }
 
             NotifyDataSetChanged();
@@ -116,7 +117,18 @@ internal sealed class MauiFormRecyclerAdapter : RecyclerView.Adapter, IFormRowSo
             return;
         }
 
-        ApplyAppearance(itemHolder, GetRow(position));
+        var row = GetRow(position);
+
+        if (row.Item == null)
+        {
+            throw new InvalidOperationException("The item row has no item.");
+        }
+
+        var groupHandler = _groupHandlers.Get(row.Group);
+
+        FormItemClickListener.Attach(itemHolder.ItemView, groupHandler, row.Item);
+
+        ApplyAppearance(itemHolder, row);
     }
 
     public override void OnViewRecycled(Object holder)
@@ -201,6 +213,11 @@ internal sealed class MauiFormRecyclerAdapter : RecyclerView.Adapter, IFormRowSo
         FormRowAppearance.NotifyRowsChanged(this, args);
     }
 
+    private void OnCanSelectItemChanged(object? sender, EventArgs e)
+    {
+        FormRowAppearance.NotifyAllRowsChanged(this);
+    }
+
     private void DisposeRows()
     {
         if (_rows == null)
@@ -209,6 +226,7 @@ internal sealed class MauiFormRecyclerAdapter : RecyclerView.Adapter, IFormRowSo
         }
 
         _rows.CollectionChanged -= OnRowsChanged;
+        _rows.CanSelectItemChanged -= OnCanSelectItemChanged;
         _rows.Dispose();
         _rows = null;
     }

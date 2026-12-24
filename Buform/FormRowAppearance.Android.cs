@@ -11,6 +11,7 @@ namespace Buform;
 internal static class FormRowAppearance
 {
     private const string PayloadName = "FormRowAppearance";
+    private const int FirstPosition = 0;
 
     private static readonly Object Payload = new Java.Lang.String(PayloadName);
 
@@ -59,6 +60,13 @@ internal static class FormRowAppearance
         ArgumentNullException.ThrowIfNull(payloads);
 
         return payloads.Count > 0 && payloads.All(payload => ReferenceEquals(payload, Payload));
+    }
+
+    public static void NotifyAllRowsChanged(RecyclerView.Adapter adapter)
+    {
+        ArgumentNullException.ThrowIfNull(adapter);
+
+        adapter.NotifyItemRangeChanged(FirstPosition, adapter.ItemCount, Payload);
     }
 
     public static void NotifyRowsChanged(
