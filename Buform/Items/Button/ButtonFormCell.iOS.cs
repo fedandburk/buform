@@ -20,6 +20,8 @@ public abstract class ButtonFormCell<TItem> : FormCell<TItem>
 
     protected virtual UILabel? Label { get; set; }
 
+    protected virtual UIActivityIndicatorView? ActivityIndicator { get; set; }
+
     public override void TintColorDidChange()
     {
         base.TintColorDidChange();
@@ -56,6 +58,32 @@ public abstract class ButtonFormCell<TItem> : FormCell<TItem>
                 ),
             }
         );
+
+        ActivityIndicator = new UIActivityIndicatorView(UIActivityIndicatorViewStyle.Medium);
+    }
+
+    protected virtual void UpdateBusyState()
+    {
+        if (ActivityIndicator == null)
+        {
+            return;
+        }
+
+        if (Item?.IsBusy == true)
+        {
+            ActivityIndicator.StartAnimating();
+
+            AccessoryView = ActivityIndicator;
+
+            return;
+        }
+
+        ActivityIndicator.StopAnimating();
+
+        if (AccessoryView == ActivityIndicator)
+        {
+            AccessoryView = null;
+        }
     }
 
     protected virtual void UpdateReadOnlyState()
@@ -102,6 +130,7 @@ public abstract class ButtonFormCell<TItem> : FormCell<TItem>
 
     protected override void OnItemSet()
     {
+        UpdateBusyState();
         UpdateReadOnlyState();
         UpdateLabel();
         UpdateStyle();
@@ -111,6 +140,9 @@ public abstract class ButtonFormCell<TItem> : FormCell<TItem>
     {
         switch (propertyName)
         {
+            case nameof(Item.IsBusy):
+                UpdateBusyState();
+                break;
             case nameof(Item.IsReadOnly):
                 UpdateReadOnlyState();
                 break;
@@ -129,6 +161,9 @@ public abstract class ButtonFormCell<TItem> : FormCell<TItem>
         {
             Label?.Dispose();
             Label = null;
+
+            ActivityIndicator?.Dispose();
+            ActivityIndicator = null;
         }
 
         base.Dispose(disposing);

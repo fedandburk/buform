@@ -47,6 +47,104 @@ public static class ButtonFormItemSpecs
         }
     }
 
+    public static class IsBusy
+    {
+        public sealed class Started : Context
+        {
+            public Started()
+            {
+                Sut.IsBusy = true;
+            }
+
+            [Fact]
+            public void MakesItemReadOnly()
+            {
+                Sut.IsReadOnly.Should().BeTrue();
+            }
+
+            [Fact]
+            public void RaisesIsBusyChange()
+            {
+                PropertyChanges
+                    .Should()
+                    .ContainSingle(name => name == nameof(ButtonFormItem.IsBusy));
+            }
+
+            [Fact]
+            public void RaisesIsReadOnlyChange()
+            {
+                PropertyChanges
+                    .Should()
+                    .ContainSingle(name => name == nameof(ButtonFormItem.IsReadOnly));
+            }
+        }
+
+        public sealed class Ended : Context
+        {
+            public Ended()
+            {
+                Sut.IsBusy = true;
+
+                PropertyChanges.Clear();
+
+                Sut.IsBusy = false;
+            }
+
+            [Fact]
+            public void MakesItemEditable()
+            {
+                Sut.IsReadOnly.Should().BeFalse();
+            }
+
+            [Fact]
+            public void RaisesIsBusyChange()
+            {
+                PropertyChanges
+                    .Should()
+                    .ContainSingle(name => name == nameof(ButtonFormItem.IsBusy));
+            }
+
+            [Fact]
+            public void RaisesIsReadOnlyChange()
+            {
+                PropertyChanges
+                    .Should()
+                    .ContainSingle(name => name == nameof(ButtonFormItem.IsReadOnly));
+            }
+        }
+
+        public sealed class EndedOnReadOnlyItem : Context
+        {
+            public EndedOnReadOnlyItem()
+            {
+                Sut.IsReadOnly = true;
+                Sut.IsBusy = true;
+
+                Sut.IsBusy = false;
+            }
+
+            [Fact]
+            public void KeepsItemReadOnly()
+            {
+                Sut.IsReadOnly.Should().BeTrue();
+            }
+        }
+
+        public sealed class SetToSameValue : Context
+        {
+            public SetToSameValue()
+            {
+                Sut.IsBusy = false;
+            }
+
+            [Fact]
+            public void RaisesNoChange()
+            {
+                PropertyChanges.Should().BeEmpty();
+            }
+        }
+    }
+
     public abstract class Context
     {
         protected Context()

@@ -19,7 +19,7 @@ public class ButtonFormItem : FormItem<ICommand>
 
     public override bool IsReadOnly
     {
-        get => base.IsReadOnly || !Value.SafeCanExecute();
+        get => base.IsReadOnly || IsBusy || !Value.SafeCanExecute();
         set => base.IsReadOnly = value;
     }
 
@@ -42,6 +42,23 @@ public class ButtonFormItem : FormItem<ICommand>
             field = value;
 
             NotifyPropertyChanged();
+        }
+    }
+
+    public virtual bool IsBusy
+    {
+        get;
+        set
+        {
+            if (field == value)
+            {
+                return;
+            }
+
+            field = value;
+
+            NotifyPropertyChanged();
+            NotifyPropertyChanged(nameof(IsReadOnly));
         }
     }
 
