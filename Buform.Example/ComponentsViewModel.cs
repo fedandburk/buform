@@ -12,12 +12,18 @@ namespace Buform.Example;
 
 public partial class ComponentsViewModel : ObservableObject
 {
+    private static readonly TimeSpan SlowOperationDuration = TimeSpan.FromSeconds(2);
+
+    private readonly ButtonFormItem _slowButtonItem;
+
     public ComponentsViewModel()
     {
         Color = Color.Gold;
         List = new ObservableCollection<int>(Enumerable.Range(1, 10));
         MultilineText = new LipsumGenerator().GenerateLipsum(1);
         DateTime = DateTime.UtcNow;
+
+        _slowButtonItem = new ButtonFormItem(RunSlowOperationCommand) { Label = "Slow Button" };
 
         Form = new Form(this)
         {
@@ -139,6 +145,7 @@ public partial class ComponentsViewModel : ObservableObject
                     Label = "Done Button",
                     Style = ButtonStyle.Done,
                 },
+                _slowButtonItem,
             },
             new LabeledFormGroup("Segments")
             {
@@ -330,6 +337,21 @@ public partial class ComponentsViewModel : ObservableObject
     private static void SelectListItem(int item)
     {
         Console.WriteLine($"Selected item: {item}");
+    }
+
+    [RelayCommand]
+    private async Task RunSlowOperationAsync(CancellationToken cancellationToken)
+    {
+        _slowButtonItem.IsBusy = true;
+
+        try
+        {
+            await Task.Delay(SlowOperationDuration, cancellationToken);
+        }
+        finally
+        {
+            _slowButtonItem.IsBusy = false;
+        }
     }
 
     [RelayCommand]

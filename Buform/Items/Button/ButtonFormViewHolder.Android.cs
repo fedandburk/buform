@@ -22,11 +22,21 @@ public abstract class ButtonFormViewHolder<TItem> : FormViewHolder<TItem>
 
     protected virtual TextView? LabelView { get; set; }
 
+    protected virtual View? ProgressIndicatorView { get; set; }
+
     protected override void Initialize()
     {
         LabelView = ItemView.FindViewById<TextView>(Resource.Id.Label);
+        ProgressIndicatorView = ItemView.FindViewById(Resource.Id.ProgressIndicator);
 
         ItemView.Click += OnItemViewClick;
+    }
+
+    protected virtual void UpdateBusyState()
+    {
+        var isBusy = Item?.IsBusy ?? false;
+
+        ProgressIndicatorView?.Visibility = isBusy ? ViewStates.Visible : ViewStates.Invisible;
     }
 
     protected virtual void UpdateReadOnlyState()
@@ -77,6 +87,7 @@ public abstract class ButtonFormViewHolder<TItem> : FormViewHolder<TItem>
 
     protected override void OnItemSet()
     {
+        UpdateBusyState();
         UpdateReadOnlyState();
         UpdateLabel();
         UpdateStyle();
@@ -86,6 +97,9 @@ public abstract class ButtonFormViewHolder<TItem> : FormViewHolder<TItem>
     {
         switch (propertyName)
         {
+            case nameof(ButtonFormItem.IsBusy):
+                UpdateBusyState();
+                break;
             case nameof(ButtonFormItem.IsReadOnly):
                 UpdateReadOnlyState();
                 break;
@@ -96,6 +110,7 @@ public abstract class ButtonFormViewHolder<TItem> : FormViewHolder<TItem>
                 UpdateStyle();
                 break;
             case null:
+                UpdateBusyState();
                 UpdateReadOnlyState();
                 UpdateLabel();
                 UpdateStyle();
@@ -110,6 +125,7 @@ public abstract class ButtonFormViewHolder<TItem> : FormViewHolder<TItem>
             ItemView.Click -= OnItemViewClick;
 
             LabelView = null;
+            ProgressIndicatorView = null;
         }
 
         base.Dispose(disposing);
