@@ -66,12 +66,13 @@ In .NET MAUI:
 
 ## Features
 
-- [form items](https://github.com/fedandburk/buform/wiki/Items) for text, text input, switch, slider, stepper, segments, date and time, colour and buttons
+- [form items](https://github.com/fedandburk/buform/wiki/Items) for text, text input, switch, slider, stepper, segments, date and time, and buttons
 - [pickers](https://github.com/fedandburk/buform/wiki/Pickers) for one value, many values or values that load later
 - two-way binding to any view model that implements `INotifyPropertyChanged`
 - animated updates and selection, and on iOS also swipe to delete and reorder
 - [validation](https://github.com/fedandburk/buform/wiki/Validation), with [FluentValidation](https://github.com/FluentValidation/FluentValidation) or custom rules
 - [custom form items, headers and footers](https://github.com/fedandburk/buform/wiki/Customisation)
+- [plugins](https://github.com/fedandburk/buform/wiki/Plugins) that add more form items, such as a colour picker
 - Liquid Glass on iOS and Material 3 on Android, in the colours of the app
 - full trimming and Native AOT
 
@@ -82,7 +83,7 @@ In .NET MAUI:
 | [Fedandburk.Buform](https://www.nuget.org/packages/Fedandburk.Buform) | the form model, and the iOS and Android views |
 | [Fedandburk.Buform.Maui](https://www.nuget.org/packages/Fedandburk.Buform.Maui) | the .NET MAUI views |
 | [Fedandburk.Buform.FluentValidation](https://www.nuget.org/packages/Fedandburk.Buform.FluentValidation) | validation with FluentValidation |
-| [Fedandburk.Buform.ColorPicker](https://www.nuget.org/packages/Fedandburk.Buform.ColorPicker) | a colour picker item |
+| [Fedandburk.Buform.ColorPicker](https://www.nuget.org/packages/Fedandburk.Buform.ColorPicker) | a plugin with a colour picker item |
 
 ## Documentation
 
