@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.ComponentModel;
 
 namespace Buform;
 
@@ -237,6 +238,7 @@ public class FormTableViewSource : UITableViewDelegate
             foreach (var group in _groups)
             {
                 group.CollectionChanged -= OnGroupItemsChanged;
+                group.PropertyChanged -= OnGroupPropertyChanged;
             }
 
             _groups.Clear();
@@ -255,6 +257,28 @@ public class FormTableViewSource : UITableViewDelegate
         ApplySnapshot();
     }
 
+    private void OnGroupPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(ILabeledFormGroup.HeaderLabel):
+            case nameof(ILabeledFormGroup.FooterLabel):
+            case null:
+                BeginInvokeOnMainThread(InvalidateLayout);
+                break;
+        }
+    }
+
+    private void InvalidateLayout()
+    {
+        if (Form == null)
+        {
+            return;
+        }
+
+        TableView.PerformBatchUpdates(null, null);
+    }
+
     private void ApplySnapshot()
     {
         if (!NSThread.IsMain)
@@ -267,6 +291,7 @@ public class FormTableViewSource : UITableViewDelegate
         foreach (var group in _groups)
         {
             group.CollectionChanged -= OnGroupItemsChanged;
+            group.PropertyChanged -= OnGroupPropertyChanged;
         }
 
         _groups.Clear();
@@ -280,6 +305,7 @@ public class FormTableViewSource : UITableViewDelegate
         foreach (var group in _groups)
         {
             group.CollectionChanged += OnGroupItemsChanged;
+            group.PropertyChanged += OnGroupPropertyChanged;
 
             var groupIdentifier = GetIdentifier(group, identifiers);
             var itemIdentifiers = group.Select(item => GetIdentifier(item, identifiers)).ToArray();
