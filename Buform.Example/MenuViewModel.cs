@@ -28,7 +28,7 @@ public sealed partial class MenuViewModel : ObservableObject
             {
                 new ButtonFormItem(CreateConnectionCommand)
                 {
-                    Label = "Setup New Connection",
+                    Label = "Set Up New Connection",
                     Style = ButtonStyle.Done,
                 },
                 new ButtonFormItem(CreateEventCommand)

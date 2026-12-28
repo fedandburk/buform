@@ -139,7 +139,7 @@ public partial class CreateConnectionViewModel : ObservableObject
         {
             ConnectionType.Ftp => "FTP",
             ConnectionType.FtpSsl => "FTP-SSL",
-            ConnectionType.WebDav => "WebDAW",
+            ConnectionType.WebDav => "WebDAV",
             _ => throw new ArgumentOutOfRangeException(nameof(value), value, null),
         };
     }

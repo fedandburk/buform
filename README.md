@@ -1,31 +1,15 @@
 # Buform
+
 ![GitHub](https://img.shields.io/github/license/fedandburk/buform.svg)
 ![Nuget](https://img.shields.io/nuget/v/Fedandburk.Buform.svg)
 [![CI](https://github.com/fedandburk/buform/actions/workflows/ci.yml/badge.svg)](https://github.com/fedandburk/buform/actions/workflows/ci.yml)
 [![CodeFactor](https://www.codefactor.io/repository/github/fedandburk/buform/badge)](https://www.codefactor.io/repository/github/fedandburk/buform)
 
-Buform is a framework for list-based screens in .NET apps for iOS and Android. It builds menus, settings, details, data entry and collections of records from one model in shared code, and shows them with native views: UIKit cells on iOS and Material 3 list items on Android.
+Buform builds native forms and lists for .NET iOS, Android and MAUI.
 
-## Highlights
-
-Buform does the wiring of list screens, so the app code can focus on its own UI.
-
-- **list mechanics:** data sources, adapters, cell reuse, animated updates, selection, swipe to delete and reorder
-- **bindings:** each row reads and writes its property of the view model, in both directions
-- **validation:** errors show on the rows, also with FluentValidation
-- **your design kit:** cells and view holders from your own design kit for any item, header or footer, each registered with one call
-- **system look by default:** the built-in rows use Liquid Glass on iOS and Material 3 on Android
-
-## Packages
-
-| Package | Contents |
-|---|---|
-| [Fedandburk.Buform](https://www.nuget.org/packages/Fedandburk.Buform) | the form model and the native iOS and Android views |
-| [Fedandburk.Buform.Maui](https://www.nuget.org/packages/Fedandburk.Buform.Maui) | the views for .NET MAUI |
-| [Fedandburk.Buform.FluentValidation](https://www.nuget.org/packages/Fedandburk.Buform.FluentValidation) | validation with [FluentValidation](https://github.com/FluentValidation/FluentValidation) |
-| [Fedandburk.Buform.ColorPicker](https://www.nuget.org/packages/Fedandburk.Buform.ColorPicker) | a colour picker item |
-
-Buform works with any view model that implements `INotifyPropertyChanged`, for example with [MvvmCross](https://github.com/MvvmCross/MvvmCross) or [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet). No other package is necessary.
+| iOS | | Android | |
+|---|---|---|---|
+| ![Form on iOS](https://raw.githubusercontent.com/fedandburk/buform/develop/docs/images/form-ios-light.png) | ![Form on iOS in dark mode](https://raw.githubusercontent.com/fedandburk/buform/develop/docs/images/form-ios-dark.png) | ![Form on Android](https://raw.githubusercontent.com/fedandburk/buform/develop/docs/images/form-android-light.png) | ![Form on Android in dark mode](https://raw.githubusercontent.com/fedandburk/buform/develop/docs/images/form-android-dark.png) |
 
 ## Installation
 
@@ -33,8 +17,78 @@ Buform works with any view model that implements `INotifyPropertyChanged`, for e
 dotnet add package Fedandburk.Buform
 ```
 
-Add the other packages in the same way.
+Requirements: .NET 11, iOS 15 or later, Android 8.0 (API level 26) or later.
 
 ## Usage
 
-The [wiki](https://github.com/fedandburk/buform/wiki) describes the features, the requirements and the usage.
+In a view model:
+
+```csharp
+Form = new Form(this)
+{
+    new LabeledFormGroup("Server")
+    {
+        new TextInputFormItem(() => Server) { Placeholder = "Server" },
+        new SegmentsFormItem<ConnectionType>(() => Type) { Source = ConnectionTypes },
+    },
+    new LabeledFormGroup("Authorization")
+    {
+        new SwitchFormItem(() => IsAnonymousLogin) { Label = "Anonymous login" },
+        new TextInputFormItem(() => Username) { Label = "Username" },
+        new TextInputFormItem(() => Password) { Label = "Password", IsSecure = true },
+    },
+    new LabeledFormGroup
+    {
+        new ButtonFormItem(ConnectCommand) { Label = "Connect" },
+    },
+};
+```
+
+On iOS:
+
+```csharp
+var source = new FormTableViewSource(TableView) { Form = viewModel.Form };
+```
+
+On Android:
+
+```csharp
+recyclerView.Form = viewModel.Form;
+```
+
+In .NET MAUI:
+
+```xml
+<buform:FormView Form="{Binding Form}" />
+```
+
+[Getting started](https://github.com/fedandburk/buform/wiki/Getting-started) has the full setup for each platform.
+
+## Features
+
+- [form items](https://github.com/fedandburk/buform/wiki/Items) for text, text input, switch, slider, stepper, segments, date and time, colour and buttons
+- [pickers](https://github.com/fedandburk/buform/wiki/Pickers) for one value, many values or values that load later
+- two-way binding to any view model that implements `INotifyPropertyChanged`
+- animated updates and selection, and on iOS also swipe to delete and reorder
+- [validation](https://github.com/fedandburk/buform/wiki/Validation), with [FluentValidation](https://github.com/FluentValidation/FluentValidation) or custom rules
+- [custom form items, headers and footers](https://github.com/fedandburk/buform/wiki/Customisation)
+- Liquid Glass on iOS and Material 3 on Android, in the colours of the app
+- full trimming and Native AOT
+
+## Packages
+
+| Package | Contents |
+|---|---|
+| [Fedandburk.Buform](https://www.nuget.org/packages/Fedandburk.Buform) | the form model, and the iOS and Android views |
+| [Fedandburk.Buform.Maui](https://www.nuget.org/packages/Fedandburk.Buform.Maui) | the .NET MAUI views |
+| [Fedandburk.Buform.FluentValidation](https://www.nuget.org/packages/Fedandburk.Buform.FluentValidation) | validation with FluentValidation |
+| [Fedandburk.Buform.ColorPicker](https://www.nuget.org/packages/Fedandburk.Buform.ColorPicker) | a colour picker item |
+
+## Documentation
+
+- [Wiki](https://github.com/fedandburk/buform/wiki)
+- Example apps: [iOS](https://github.com/fedandburk/buform/tree/develop/Buform.Example.iOS), [Android](https://github.com/fedandburk/buform/tree/develop/Buform.Example.Droid) and [.NET MAUI](https://github.com/fedandburk/buform/tree/develop/Buform.Example.Maui)
+
+## Licence
+
+[MIT](https://github.com/fedandburk/buform/blob/develop/LICENSE)
