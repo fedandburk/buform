@@ -2,6 +2,7 @@
 // ReSharper disable NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
 
 using System.ComponentModel;
+using CoreFoundation;
 
 namespace Buform;
 
@@ -201,11 +202,12 @@ public class PickerViewController<TItem> : UITableViewController
         CloseAfterDelay();
     }
 
-    private async void CloseAfterDelay()
+    private void CloseAfterDelay()
     {
-        await Task.Delay(CloseDelayMilliseconds).ConfigureAwait(true);
+        var delay = TimeSpan.FromMilliseconds(CloseDelayMilliseconds);
+        var closeTime = new DispatchTime(DispatchTime.Now, delay);
 
-        Close();
+        DispatchQueue.MainQueue.DispatchAfter(closeTime, Close);
     }
 
     private void Close()
